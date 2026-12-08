@@ -547,7 +547,22 @@ C_MountJournal = {
 local mountChoices = addon.actions.mountChoices()
 assert(#mountChoices == 2 and mountChoices[1].name == "Black Stallion" and mountChoices[2].id == 13819
     and mountChoices[2].kind == "spell", "the mount list offers collected mounts as spells")
-C_MountJournal = nil
+
+-- A mount slot summons through the Mount Journal and dismounts when mounted.
+local summoned, dismounts, mounted = {}, 0, false
+C_MountJournal.GetMountFromSpell = function(spellID) if spellID == 13819 then return 1 end end
+C_MountJournal.SummonByID = function(id) summoned[#summoned + 1] = id end
+IsMounted = function() return mounted end
+Dismount = function() dismounts = dismounts + 1 end
+local mountSlot = CreateFrame("Button")
+mountSlot.icon = mountSlot
+addon.actions.bind(mountSlot, {kind = "spell", id = 13819}, {})
+assert(mountSlot.attributes.type == nil and mountSlot.attributes.spell == nil)
+mountSlot.scripts.PostClick(mountSlot, "LeftButton", false)
+mounted = true
+mountSlot.scripts.PostClick(mountSlot, "LeftButton", false)
+assert(#summoned == 1 and summoned[1] == 1 and dismounts == 1, "a mount slot summons and dismounts")
+C_MountJournal, IsMounted, Dismount = nil, nil, nil
 assert(#professions == 2 and professions[1].id == 303 and professions[2].id == 301,
     "the profession list includes learned actions across gaps without passives or duplicates")
 assert(bindings["CTRL-SHIFT-INSERT"] == "TOGGLEPROFESSIONBOOK")
