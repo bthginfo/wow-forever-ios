@@ -531,6 +531,23 @@ end
 local miner = { name = "Miner", realm = "Silver Moon", realPicker = true }
 local addon = login(nil, nil, nil, miner)
 local professions = addon.actions.professionChoices()
+
+-- Class mounts such as Summon Warhorse are in the Mount Journal, not the spellbook.
+C_MountJournal = {
+    GetMountIDs = function() return { 1, 2, 3 } end,
+    GetMountInfoByID = function(id)
+        local mounts = {
+            { "Summon Warhorse", 13819, 132261, false, true, 0, false, false, nil, false, true },
+            { "Swift Razzashi Raptor", 24242, 132253, false, true, 0, false, false, nil, false, false },
+            { "Black Stallion", 470, 132261, false, true, 0, false, false, nil, false, true },
+        }
+        return table.unpack(mounts[id], 1, 11)
+    end,
+}
+local mountChoices = addon.actions.mountChoices()
+assert(#mountChoices == 2 and mountChoices[1].name == "Black Stallion" and mountChoices[2].id == 13819
+    and mountChoices[2].kind == "spell", "the mount list offers collected mounts as spells")
+C_MountJournal = nil
 assert(#professions == 2 and professions[1].id == 303 and professions[2].id == 301,
     "the profession list includes learned actions across gaps without passives or duplicates")
 assert(bindings["CTRL-SHIFT-INSERT"] == "TOGGLEPROFESSIONBOOK")
@@ -982,4 +999,4 @@ assert(frames.ForeverTouchRightAction1.attributes.spell == 258
     and not ForeverTouchPreferences.mobileSlots and reloads == 0)
 assert(select(2, GetActionInfo(1)) == 201, "the desktop action still has its original rank")
 
-print("Passed: arc autosave and recovery, saved switches, spell rank upgrades, cooldowns and charges, item counts, event batching, picker paging, professions, chat resizing, channel filters, individual whispers and frame limiting.")
+print("Passed: arc autosave and recovery, saved switches, spell rank upgrades, cooldowns and charges, item counts, event batching, picker paging, professions, mounts, chat resizing, channel filters, individual whispers and frame limiting.")
